@@ -1,3 +1,6 @@
+// ABOUTME: Root layout for the Next.js app with Geist font and global styles.
+// ABOUTME: Sets page metadata (title, description) and wraps all pages.
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
