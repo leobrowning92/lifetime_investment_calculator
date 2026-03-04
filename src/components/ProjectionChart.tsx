@@ -28,7 +28,7 @@ export function ProjectionChart({ data }: Props) {
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="age" label={{ value: "Age", position: "insideBottom", offset: -5 }} />
           <YAxis tickFormatter={(v) => formatCurrency(v)} width={100} />
-          <Tooltip formatter={(value: number) => formatCurrency(value)} />
+          <Tooltip formatter={(value) => formatCurrency(Number(value))} />
           <Legend />
           <Line
             type="monotone"
