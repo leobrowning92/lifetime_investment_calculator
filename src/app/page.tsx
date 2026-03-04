@@ -1,56 +1,49 @@
-// ABOUTME: Main page that composes all components for the financial projection tool.
-// ABOUTME: Owns all parameter state and derives projection data on each render.
+// ABOUTME: Main page that renders multiple stacked financial projections.
+// ABOUTME: Manages a list of projection cards, each with independent parameters.
 
 "use client";
 
 import { useState } from "react";
-import { ParameterControls } from "@/components/ParameterControls";
-import { ProjectionChart } from "@/components/ProjectionChart";
-import { ProjectionTable } from "@/components/ProjectionTable";
-import { calculateProjection } from "@/lib/calculate";
-import type { ProjectionParameters } from "@/types";
+import { ProjectionCard } from "@/components/ProjectionCard";
 
-const DEFAULT_PARAMS: ProjectionParameters = {
-  currentAge: 34,
-  endAge: 90,
-  retirementAge: 60,
-  annualIncome: 120000,
-  annualSpending: 65000,
-  extraAnnualLoanPayment: 2000,
-  investmentBalance: 100000,
-  investmentReturnRate: 0.07,
-  loanBalance: 400000,
-  loanInterestRate: 0.06,
-  loanTermYears: 25,
-  annualRetirementDrawdown: 40000,
-};
+let nextId = 1;
 
 export default function Home() {
-  const [params, setParams] = useState<ProjectionParameters>(DEFAULT_PARAMS);
-  const projection = calculateProjection(params);
+  const [projectionIds, setProjectionIds] = useState<number[]>([nextId++]);
+
+  function addProjection() {
+    setProjectionIds((ids) => [...ids, nextId++]);
+  }
+
+  function removeProjection(id: number) {
+    setProjectionIds((ids) => ids.filter((i) => i !== id));
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">
-        Lifetime Financial Projection
-      </h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">
+          Lifetime Financial Projection
+        </h1>
+        <button
+          onClick={addProjection}
+          className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
+        >
+          Add Projection
+        </button>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
-        <aside className="bg-white rounded-lg shadow p-5 h-fit">
-          <ParameterControls params={params} onChange={setParams} />
-        </aside>
-
-        <main className="space-y-6">
-          <div className="bg-white rounded-lg shadow p-5">
-            <ProjectionChart data={projection} />
-          </div>
-          <div className="bg-white rounded-lg shadow p-5">
-            <ProjectionTable
-              data={projection}
-              retirementAge={params.retirementAge}
-            />
-          </div>
-        </main>
+      <div className="space-y-6">
+        {projectionIds.map((id) => (
+          <ProjectionCard
+            key={id}
+            onRemove={
+              projectionIds.length > 1
+                ? () => removeProjection(id)
+                : undefined
+            }
+          />
+        ))}
       </div>
     </div>
   );
