@@ -275,6 +275,32 @@ describe("calculateProjection", () => {
     }
   });
 
+  it("includes loan payments in drawdown during retirement", () => {
+    // Retire at 50 but loan runs to age 59 — loan payments must come from investments
+    const params: ProjectionParameters = {
+      ...baseParams,
+      retirementAge: 50,
+      extraAnnualLoanPayment: 0,
+    };
+    const result = calculateProjection(params);
+
+    // Find a retirement year where the loan is still active
+    const retiredWithLoan = result.find(
+      (r) => r.age >= 50 && r.loanBalanceStart > 0
+    )!;
+    expect(retiredWithLoan).toBeDefined();
+
+    const totalLoanPayments =
+      retiredWithLoan.loanInterestPaid + retiredWithLoan.loanPrincipalPaid;
+    expect(totalLoanPayments).toBeGreaterThan(0);
+
+    // Drawdown should cover both living expenses AND loan payments
+    expect(retiredWithLoan.investmentDrawdown).toBeCloseTo(
+      params.annualRetirementDrawdown + totalLoanPayments,
+      2
+    );
+  });
+
   it("drawdown does not make investment balance go below zero", () => {
     const params: ProjectionParameters = {
       ...baseParams,

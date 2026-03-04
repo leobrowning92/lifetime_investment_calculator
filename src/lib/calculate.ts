@@ -91,7 +91,7 @@ export function calculateProjection(
     const investmentDrawdown =
       age >= retirementAge
         ? Math.min(
-            annualRetirementDrawdown,
+            annualRetirementDrawdown + totalLoanPayments,
             investmentBalanceStart + investmentGrowth + investmentContribution
           )
         : 0;
