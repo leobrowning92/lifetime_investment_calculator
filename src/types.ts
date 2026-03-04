@@ -5,13 +5,14 @@ export interface ProjectionParameters {
   currentAge: number;
   endAge: number;
   retirementAge: number;
+  annualIncome: number;
+  annualSpending: number;
+  extraAnnualLoanPayment: number;
   investmentBalance: number;
-  annualContribution: number;
   investmentReturnRate: number; // e.g. 0.07 for 7%
   loanBalance: number;
   loanInterestRate: number; // e.g. 0.06 for 6%
   loanTermYears: number;
-  extraAnnualLoanPayment: number;
   annualRetirementDrawdown: number;
 }
 

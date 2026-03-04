@@ -29,13 +29,14 @@ export function calculateProjection(
     currentAge,
     endAge,
     retirementAge,
+    annualIncome,
+    annualSpending,
+    extraAnnualLoanPayment,
     investmentBalance,
-    annualContribution,
     investmentReturnRate,
     loanBalance,
     loanInterestRate,
     loanTermYears,
-    extraAnnualLoanPayment,
     annualRetirementDrawdown,
   } = params;
 
@@ -78,18 +79,15 @@ export function calculateProjection(
 
     const loanBalanceEnd = Math.max(0, loanBal);
 
-    // When loan is fully paid off, redirect freed loan payments to investments
-    const annualLoanPayment = monthlyPayment * 12;
-    const loanPaymentRedirect =
-      loanBalanceStart === 0
-        ? annualLoanPayment + extraAnnualLoanPayment
-        : 0;
-
-    // Investment calculations
+    // Investment calculations: contribution derived from income budget
     const investmentBalanceStart = currentInvestmentBalance;
     const investmentGrowth = investmentBalanceStart * investmentReturnRate;
+    // loanPrincipalPaid includes extra payment, so this is total money paid to loan
+    const totalLoanPayments = loanInterestPaid + loanPrincipalPaid;
     const investmentContribution =
-      (age < retirementAge ? annualContribution : 0) + loanPaymentRedirect;
+      age < retirementAge
+        ? Math.max(0, annualIncome - annualSpending - totalLoanPayments)
+        : 0;
     const investmentDrawdown =
       age >= retirementAge
         ? Math.min(
