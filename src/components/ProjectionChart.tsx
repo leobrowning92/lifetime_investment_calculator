@@ -1,4 +1,4 @@
-// ABOUTME: Line chart showing investment balance, loan balance, and net worth over time.
+// ABOUTME: Line chart showing investment balance and loan balance over time.
 // ABOUTME: Uses Recharts for reactive visualization driven by projection data.
 
 "use client";
@@ -43,14 +43,6 @@ export function ProjectionChart({ data }: Props) {
             dataKey="loanBalanceEnd"
             name="Loan"
             stroke="#ef4444"
-            dot={false}
-            strokeWidth={2}
-          />
-          <Line
-            type="monotone"
-            dataKey="netWorth"
-            name="Net Worth"
-            stroke="#3b82f6"
             dot={false}
             strokeWidth={2}
           />

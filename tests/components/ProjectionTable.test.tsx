@@ -13,6 +13,7 @@ const sampleData: YearProjection[] = [
     investmentBalanceStart: 900000,
     investmentGrowth: 63000,
     investmentContribution: 20000,
+    investmentDrawdown: 0,
     investmentBalanceEnd: 983000,
     loanBalanceStart: 50000,
     loanInterestPaid: 2800,
@@ -27,6 +28,7 @@ const sampleData: YearProjection[] = [
     investmentBalanceStart: 983000,
     investmentGrowth: 68810,
     investmentContribution: 20000,
+    investmentDrawdown: 0,
     investmentBalanceEnd: 1071810,
     loanBalanceStart: 19875,
     loanInterestPaid: 800,
@@ -41,7 +43,8 @@ const sampleData: YearProjection[] = [
     investmentBalanceStart: 1071810,
     investmentGrowth: 75027,
     investmentContribution: 0,
-    investmentBalanceEnd: 1146837,
+    investmentDrawdown: 40000,
+    investmentBalanceEnd: 1106837,
     loanBalanceStart: 0,
     loanInterestPaid: 0,
     loanPrincipalPaid: 0,
@@ -78,6 +81,7 @@ describe("ProjectionTable", () => {
     expect(screen.getByText("Investments")).toBeInTheDocument();
     expect(screen.getByText("Growth")).toBeInTheDocument();
     expect(screen.getByText("Contribution")).toBeInTheDocument();
+    expect(screen.getByText("Drawdown")).toBeInTheDocument();
     expect(screen.getByText("Loan Balance")).toBeInTheDocument();
     expect(screen.getByText("Interest Paid")).toBeInTheDocument();
     expect(screen.getByText("Net Worth")).toBeInTheDocument();

@@ -28,6 +28,7 @@ export function ProjectionTable({ data, retirementAge }: Props) {
             <th className="px-3 py-2 text-right">Investments</th>
             <th className="px-3 py-2 text-right">Growth</th>
             <th className="px-3 py-2 text-right">Contribution</th>
+            <th className="px-3 py-2 text-right">Drawdown</th>
             <th className="px-3 py-2 text-right">Loan Balance</th>
             <th className="px-3 py-2 text-right">Interest Paid</th>
             <th className="px-3 py-2 text-right">Principal Paid</th>
@@ -51,6 +52,9 @@ export function ProjectionTable({ data, retirementAge }: Props) {
               </td>
               <td className="px-3 py-1.5 text-right tabular-nums">
                 {formatCurrency(row.investmentContribution)}
+              </td>
+              <td className="px-3 py-1.5 text-right tabular-nums">
+                {formatCurrency(row.investmentDrawdown)}
               </td>
               <td className="px-3 py-1.5 text-right tabular-nums">
                 {formatCurrency(row.loanBalanceEnd)}

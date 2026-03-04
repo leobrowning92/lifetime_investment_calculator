@@ -21,6 +21,7 @@ const DEFAULT_PARAMS: ProjectionParameters = {
   loanInterestRate: 0.06,
   loanTermYears: 25,
   extraAnnualLoanPayment: 2000,
+  annualRetirementDrawdown: 40000,
 };
 
 export default function Home() {

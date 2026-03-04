@@ -36,6 +36,7 @@ export function calculateProjection(
     loanInterestRate,
     loanTermYears,
     extraAnnualLoanPayment,
+    annualRetirementDrawdown,
   } = params;
 
   const currentYear = new Date().getFullYear();
@@ -51,14 +52,6 @@ export function calculateProjection(
 
   for (let age = currentAge; age <= endAge; age++) {
     const year = currentYear + (age - currentAge);
-
-    // Investment calculations
-    const investmentBalanceStart = currentInvestmentBalance;
-    const investmentGrowth = investmentBalanceStart * investmentReturnRate;
-    const investmentContribution =
-      age < retirementAge ? annualContribution : 0;
-    const investmentBalanceEnd =
-      investmentBalanceStart + investmentGrowth + investmentContribution;
 
     // Loan calculations: simulate month-by-month for accurate interest/principal split
     const loanBalanceStart = currentLoanBalance;
@@ -85,12 +78,38 @@ export function calculateProjection(
 
     const loanBalanceEnd = Math.max(0, loanBal);
 
+    // When loan is fully paid off, redirect freed loan payments to investments
+    const annualLoanPayment = monthlyPayment * 12;
+    const loanPaymentRedirect =
+      loanBalanceStart === 0
+        ? annualLoanPayment + extraAnnualLoanPayment
+        : 0;
+
+    // Investment calculations
+    const investmentBalanceStart = currentInvestmentBalance;
+    const investmentGrowth = investmentBalanceStart * investmentReturnRate;
+    const investmentContribution =
+      (age < retirementAge ? annualContribution : 0) + loanPaymentRedirect;
+    const investmentDrawdown =
+      age >= retirementAge
+        ? Math.min(
+            annualRetirementDrawdown,
+            investmentBalanceStart + investmentGrowth + investmentContribution
+          )
+        : 0;
+    const investmentBalanceEnd =
+      investmentBalanceStart +
+      investmentGrowth +
+      investmentContribution -
+      investmentDrawdown;
+
     results.push({
       age,
       year,
       investmentBalanceStart,
       investmentGrowth,
       investmentContribution,
+      investmentDrawdown,
       investmentBalanceEnd,
       loanBalanceStart,
       loanInterestPaid,

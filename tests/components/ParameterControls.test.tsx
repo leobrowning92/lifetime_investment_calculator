@@ -2,7 +2,7 @@
 // ABOUTME: Validates rendering of all parameter inputs and onChange behavior.
 
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { ParameterControls } from "@/components/ParameterControls";
 import type { ProjectionParameters } from "@/types";
 
@@ -17,6 +17,7 @@ const defaultParams: ProjectionParameters = {
   loanInterestRate: 0.06,
   loanTermYears: 25,
   extraAnnualLoanPayment: 2000,
+  annualRetirementDrawdown: 40000,
 };
 
 describe("ParameterControls", () => {
@@ -33,6 +34,7 @@ describe("ParameterControls", () => {
     expect(screen.getByLabelText(/loan interest rate/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/loan term/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/extra.*loan.*payment/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/retirement drawdown/i)).toBeInTheDocument();
   });
 
   it("displays current parameter values", () => {
@@ -49,14 +51,13 @@ describe("ParameterControls", () => {
     const ageInput = screen.getByLabelText(
       /current age/i
     ) as HTMLInputElement;
-    // React 19 listens on native input events for range inputs;
-    // set value via native setter so React detects the change.
+    // Native setter + change event for React 19 number inputs
     const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
       window.HTMLInputElement.prototype,
       "value"
     )!.set!;
     nativeInputValueSetter.call(ageInput, "35");
-    ageInput.dispatchEvent(new Event("input", { bubbles: true }));
+    ageInput.dispatchEvent(new Event("change", { bubbles: true }));
 
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ currentAge: 35 })
@@ -68,6 +69,7 @@ describe("ParameterControls", () => {
 
     expect(screen.getByRole("heading", { name: /personal/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /investments/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /retirement/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^loan$/i })).toBeInTheDocument();
   });
 });

@@ -42,6 +42,7 @@ const baseParams: ProjectionParameters = {
   loanInterestRate: 0.06,
   loanTermYears: 25,
   extraAnnualLoanPayment: 2000,
+  annualRetirementDrawdown: 40000,
 };
 
 describe("calculateProjection", () => {
@@ -68,19 +69,33 @@ describe("calculateProjection", () => {
     expect(year2.investmentGrowth).toBeCloseTo(127000 * 0.07, 0);
   });
 
-  it("stops contributions at retirement age", () => {
-    const result = calculateProjection(baseParams);
-    // Age 59 (last year of contribution): age < 60
+  it("stops base contributions at retirement age", () => {
+    // Use no-loan scenario to isolate retirement contribution behavior
+    const params: ProjectionParameters = {
+      ...baseParams,
+      loanBalance: 0,
+      loanInterestRate: 0,
+      loanTermYears: 0,
+      extraAnnualLoanPayment: 0,
+    };
+    const result = calculateProjection(params);
     const preRetirement = result.find((r) => r.age === 59)!;
     expect(preRetirement.investmentContribution).toBe(20000);
 
-    // Age 60 (retirement year): age >= 60, no contribution
     const retirementYear = result.find((r) => r.age === 60)!;
     expect(retirementYear.investmentContribution).toBe(0);
   });
 
   it("still applies investment growth after retirement", () => {
-    const result = calculateProjection(baseParams);
+    // Use no-loan scenario to isolate retirement growth behavior
+    const params: ProjectionParameters = {
+      ...baseParams,
+      loanBalance: 0,
+      loanInterestRate: 0,
+      loanTermYears: 0,
+      extraAnnualLoanPayment: 0,
+    };
+    const result = calculateProjection(params);
     const postRetirement = result.find((r) => r.age === 65)!;
     expect(postRetirement.investmentGrowth).toBeGreaterThan(0);
     expect(postRetirement.investmentContribution).toBe(0);
@@ -172,10 +187,15 @@ describe("calculateProjection", () => {
     expect(result[0].age).toBe(34);
   });
 
-  it("handles retirement at current age (no contributions ever)", () => {
+  it("handles retirement at current age (no base contributions ever)", () => {
+    // Use no-loan to isolate retirement behavior
     const params: ProjectionParameters = {
       ...baseParams,
       retirementAge: 34,
+      loanBalance: 0,
+      loanInterestRate: 0,
+      loanTermYears: 0,
+      extraAnnualLoanPayment: 0,
     };
     const result = calculateProjection(params);
     for (const row of result) {
@@ -183,5 +203,64 @@ describe("calculateProjection", () => {
     }
     // Should still have growth from existing balance
     expect(result[1].investmentGrowth).toBeGreaterThan(0);
+  });
+
+  it("applies retirement drawdown after retirement age", () => {
+    const result = calculateProjection(baseParams);
+    // Before retirement: no drawdown
+    const preRetirement = result.find((r) => r.age === 59)!;
+    expect(preRetirement.investmentDrawdown).toBe(0);
+
+    // At retirement: drawdown applied
+    const retirementYear = result.find((r) => r.age === 60)!;
+    expect(retirementYear.investmentDrawdown).toBe(40000);
+  });
+
+  it("drawdown reduces investment balance after growth", () => {
+    const withDrawdown = calculateProjection(baseParams);
+    const noDrawdown = calculateProjection({
+      ...baseParams,
+      annualRetirementDrawdown: 0,
+    });
+    // Post-retirement balance should be lower with drawdown
+    const age65WithDrawdown = withDrawdown.find((r) => r.age === 65)!;
+    const age65NoDrawdown = noDrawdown.find((r) => r.age === 65)!;
+    expect(age65WithDrawdown.investmentBalanceEnd).toBeLessThan(
+      age65NoDrawdown.investmentBalanceEnd
+    );
+  });
+
+  it("redirects freed loan payments to investments after loan payoff", () => {
+    const result = calculateProjection(baseParams);
+    const payoffIndex = result.findIndex((r) => r.loanBalanceEnd === 0);
+    // Year after payoff: loan balance starts at 0, payments redirect
+    const yearAfterPayoff = result[payoffIndex + 1];
+    expect(yearAfterPayoff.loanBalanceStart).toBe(0);
+    // Contribution should include the redirected loan payments
+    const monthlyPayment = calculateMonthlyLoanPayment(400000, 0.06, 25);
+    const expectedRedirect = monthlyPayment * 12 + 2000; // monthly payments + extra
+    if (yearAfterPayoff.age < baseParams.retirementAge) {
+      expect(yearAfterPayoff.investmentContribution).toBeCloseTo(
+        20000 + expectedRedirect,
+        0
+      );
+    } else {
+      expect(yearAfterPayoff.investmentContribution).toBeCloseTo(
+        expectedRedirect,
+        0
+      );
+    }
+  });
+
+  it("drawdown does not make investment balance go below zero", () => {
+    const params: ProjectionParameters = {
+      ...baseParams,
+      annualRetirementDrawdown: 10000000, // absurdly large
+      retirementAge: 35,
+    };
+    const result = calculateProjection(params);
+    for (const row of result) {
+      expect(row.investmentBalanceEnd).toBeGreaterThanOrEqual(0);
+    }
   });
 });

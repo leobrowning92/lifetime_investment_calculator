@@ -1,5 +1,5 @@
 // ABOUTME: Parameter input controls for the financial projection.
-// ABOUTME: Renders grouped sliders and number inputs that drive the projection in real-time.
+// ABOUTME: Renders grouped text inputs that drive the projection in real-time.
 
 "use client";
 
@@ -13,84 +13,44 @@ interface Props {
 interface ParameterFieldConfig {
   key: keyof ProjectionParameters;
   label: string;
-  min: number;
-  max: number;
   step: number;
   isPercent?: boolean;
   isCurrency?: boolean;
 }
 
 const personalFields: ParameterFieldConfig[] = [
-  { key: "currentAge", label: "Current Age", min: 18, max: 80, step: 1 },
-  { key: "retirementAge", label: "Retirement Age", min: 18, max: 90, step: 1 },
-  { key: "endAge", label: "End Age", min: 50, max: 100, step: 1 },
+  { key: "currentAge", label: "Current Age", step: 1 },
+  { key: "retirementAge", label: "Retirement Age", step: 1 },
+  { key: "endAge", label: "End Age", step: 1 },
 ];
 
 const investmentFields: ParameterFieldConfig[] = [
-  {
-    key: "investmentBalance",
-    label: "Investment Balance",
-    min: 0,
-    max: 2000000,
-    step: 5000,
-    isCurrency: true,
-  },
-  {
-    key: "annualContribution",
-    label: "Annual Contribution",
-    min: 0,
-    max: 100000,
-    step: 1000,
-    isCurrency: true,
-  },
-  {
-    key: "investmentReturnRate",
-    label: "Rate of Return",
-    min: 0,
-    max: 0.2,
-    step: 0.005,
-    isPercent: true,
-  },
+  { key: "investmentBalance", label: "Investment Balance", step: 1000, isCurrency: true },
+  { key: "annualContribution", label: "Annual Contribution", step: 1000, isCurrency: true },
+  { key: "investmentReturnRate", label: "Rate of Return", step: 0.005, isPercent: true },
+];
+
+const retirementFields: ParameterFieldConfig[] = [
+  { key: "annualRetirementDrawdown", label: "Retirement Drawdown", step: 1000, isCurrency: true },
 ];
 
 const loanFields: ParameterFieldConfig[] = [
-  {
-    key: "loanBalance",
-    label: "Loan Balance",
-    min: 0,
-    max: 1000000,
-    step: 5000,
-    isCurrency: true,
-  },
-  {
-    key: "loanInterestRate",
-    label: "Loan Interest Rate",
-    min: 0,
-    max: 0.15,
-    step: 0.0025,
-    isPercent: true,
-  },
-  {
-    key: "loanTermYears",
-    label: "Loan Term (years)",
-    min: 0,
-    max: 30,
-    step: 1,
-  },
-  {
-    key: "extraAnnualLoanPayment",
-    label: "Extra Annual Loan Payment",
-    min: 0,
-    max: 50000,
-    step: 500,
-    isCurrency: true,
-  },
+  { key: "loanBalance", label: "Loan Balance", step: 1000, isCurrency: true },
+  { key: "loanInterestRate", label: "Loan Interest Rate", step: 0.0025, isPercent: true },
+  { key: "loanTermYears", label: "Loan Term (years)", step: 1 },
+  { key: "extraAnnualLoanPayment", label: "Extra Annual Loan Payment", step: 500, isCurrency: true },
 ];
 
-function displayValue(value: number, config: ParameterFieldConfig): string {
-  if (config.isPercent) return `${(value * 100).toFixed(1)}%`;
-  if (config.isCurrency) return `$${value.toLocaleString()}`;
+function toDisplayValue(value: number, config: ParameterFieldConfig): string {
+  if (config.isPercent) return (value * 100).toFixed(1);
   return String(value);
+}
+
+function fromDisplayValue(displayValue: string, config: ParameterFieldConfig): number {
+  const num = parseFloat(displayValue);
+  if (isNaN(num)) return 0;
+  if (config.isPercent) return num / 100;
+  return num;
 }
 
 function ParameterField({
@@ -106,26 +66,23 @@ function ParameterField({
 
   return (
     <div className="mb-3">
-      <div className="flex justify-between items-baseline mb-1">
-        <label htmlFor={inputId} className="text-sm font-medium text-gray-700">
-          {config.label}
-        </label>
-        <span className="text-sm text-gray-500 tabular-nums">
-          {displayValue(value, config)}
-        </span>
+      <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1">
+        {config.label}
+      </label>
+      <div className="flex items-center gap-1">
+        {config.isCurrency && <span className="text-sm text-gray-500">$</span>}
+        <input
+          id={inputId}
+          type="number"
+          step={config.isPercent ? 0.1 : config.step}
+          value={toDisplayValue(value, config)}
+          onChange={(e) =>
+            onValueChange(config.key, fromDisplayValue(e.target.value, config))
+          }
+          className="w-full border border-gray-300 rounded px-2 py-1 text-sm tabular-nums"
+        />
+        {config.isPercent && <span className="text-sm text-gray-500">%</span>}
       </div>
-      <input
-        id={inputId}
-        type="range"
-        min={config.min}
-        max={config.max}
-        step={config.step}
-        value={value}
-        onChange={(e) =>
-          onValueChange(config.key, parseFloat(e.target.value))
-        }
-        className="w-full"
-      />
     </div>
   );
 }
@@ -154,6 +111,20 @@ export function ParameterControls({ params, onChange }: Props) {
           Investments
         </h3>
         {investmentFields.map((config) => (
+          <ParameterField
+            key={config.key}
+            config={config}
+            value={params[config.key]}
+            onValueChange={handleChange}
+          />
+        ))}
+      </section>
+
+      <section>
+        <h3 className="text-lg font-semibold mb-3 text-gray-800">
+          Retirement
+        </h3>
+        {retirementFields.map((config) => (
           <ParameterField
             key={config.key}
             config={config}

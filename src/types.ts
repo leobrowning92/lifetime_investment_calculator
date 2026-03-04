@@ -12,6 +12,7 @@ export interface ProjectionParameters {
   loanInterestRate: number; // e.g. 0.06 for 6%
   loanTermYears: number;
   extraAnnualLoanPayment: number;
+  annualRetirementDrawdown: number;
 }
 
 export interface YearProjection {
@@ -22,6 +23,7 @@ export interface YearProjection {
   investmentBalanceStart: number;
   investmentGrowth: number;
   investmentContribution: number;
+  investmentDrawdown: number;
   investmentBalanceEnd: number;
 
   // Loan
