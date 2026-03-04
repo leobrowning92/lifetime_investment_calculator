@@ -21,6 +21,61 @@ interface Props {
   data: YearProjection[];
 }
 
+interface ChartTooltipProps {
+  active?: boolean;
+  payload?: ReadonlyArray<{ payload: YearProjection }>;
+}
+
+function ChartTooltip({ active, payload }: ChartTooltipProps) {
+  if (!active || !payload?.length) return null;
+  const row = payload[0].payload;
+  const totalLoanPayment =
+    row.loanInterestPaid + row.loanPrincipalPaid;
+
+  return (
+    <div className="bg-white border border-gray-200 rounded shadow-lg p-3 text-sm">
+      <p className="font-semibold mb-2">
+        Age {row.age} ({row.year})
+      </p>
+      <div className="space-y-1">
+        <p className="text-green-600">
+          Investments: {formatCurrency(row.investmentBalanceEnd)}
+        </p>
+        <p className="text-gray-600 pl-3">
+          Interest: {formatCurrency(row.investmentGrowth)}
+        </p>
+        <p className="text-gray-600 pl-3">
+          Contribution: {formatCurrency(row.investmentContribution)}
+        </p>
+        {row.investmentDrawdown > 0 && (
+          <p className="text-gray-600 pl-3">
+            Drawdown: -{formatCurrency(row.investmentDrawdown)}
+          </p>
+        )}
+        <p className="text-red-600 mt-1">
+          Loan: {formatCurrency(row.loanBalanceEnd)}
+        </p>
+        {totalLoanPayment > 0 && (
+          <>
+            <p className="text-gray-600 pl-3">
+              Payment: {formatCurrency(totalLoanPayment)}
+            </p>
+            <p className="text-gray-600 pl-3">
+              Interest: {formatCurrency(row.loanInterestPaid)}
+            </p>
+            <p className="text-gray-600 pl-3">
+              Principal: {formatCurrency(row.loanPrincipalPaid)}
+            </p>
+          </>
+        )}
+        <p className="font-medium mt-1 pt-1 border-t border-gray-200">
+          Net Worth: {formatCurrency(row.netWorth)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function ProjectionChart({ data }: Props) {
   const [logScale, setLogScale] = useState(false);
 
@@ -54,7 +109,7 @@ export function ProjectionChart({ data }: Props) {
               tickFormatter={(v) => formatCurrency(v)}
               width={100}
             />
-            <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+            <Tooltip content={<ChartTooltip />} />
             <Legend />
             <Line
               type="monotone"
