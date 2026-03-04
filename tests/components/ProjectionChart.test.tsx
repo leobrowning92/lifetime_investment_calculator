@@ -2,7 +2,7 @@
 // ABOUTME: Validates that the chart renders with expected data lines.
 
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { ProjectionChart } from "@/components/ProjectionChart";
 import type { YearProjection } from "@/types";
 
@@ -56,5 +56,18 @@ describe("ProjectionChart", () => {
   it("renders a chart container element", () => {
     render(<ProjectionChart data={sampleData} />);
     expect(screen.getByRole("region", { name: /projection/i })).toBeInTheDocument();
+  });
+
+  it("renders a log scale toggle", () => {
+    render(<ProjectionChart data={sampleData} />);
+    expect(screen.getByLabelText(/log scale/i)).toBeInTheDocument();
+  });
+
+  it("toggles log scale when checkbox is clicked", () => {
+    render(<ProjectionChart data={sampleData} />);
+    const toggle = screen.getByLabelText(/log scale/i) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(true);
   });
 });
