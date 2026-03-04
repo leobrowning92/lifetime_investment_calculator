@@ -4,6 +4,8 @@
 "use client";
 
 import type { ProjectionParameters } from "@/types";
+import { calculateMonthlyLoanPayment } from "@/lib/calculate";
+import { formatCurrency } from "@/lib/format";
 
 interface Props {
   params: ProjectionParameters;
@@ -24,9 +26,14 @@ const personalFields: ParameterFieldConfig[] = [
   { key: "endAge", label: "End Age", step: 1 },
 ];
 
+const budgetFields: ParameterFieldConfig[] = [
+  { key: "annualIncome", label: "Annual Income", step: 1000, isCurrency: true },
+  { key: "annualSpending", label: "Annual Spending", step: 1000, isCurrency: true },
+  { key: "extraAnnualLoanPayment", label: "Extra Annual Loan Payment", step: 500, isCurrency: true },
+];
+
 const investmentFields: ParameterFieldConfig[] = [
   { key: "investmentBalance", label: "Investment Balance", step: 1000, isCurrency: true },
-  { key: "annualContribution", label: "Annual Contribution", step: 1000, isCurrency: true },
   { key: "investmentReturnRate", label: "Rate of Return", step: 0.005, isPercent: true },
 ];
 
@@ -38,7 +45,6 @@ const loanFields: ParameterFieldConfig[] = [
   { key: "loanBalance", label: "Loan Balance", step: 1000, isCurrency: true },
   { key: "loanInterestRate", label: "Loan Interest Rate", step: 0.0025, isPercent: true },
   { key: "loanTermYears", label: "Loan Term (years)", step: 1 },
-  { key: "extraAnnualLoanPayment", label: "Extra Annual Loan Payment", step: 500, isCurrency: true },
 ];
 
 function toDisplayValue(value: number, config: ParameterFieldConfig): string {
@@ -87,10 +93,25 @@ function ParameterField({
   );
 }
 
+function derivedInvestmentContribution(params: ProjectionParameters): number {
+  const monthlyPayment = calculateMonthlyLoanPayment(
+    params.loanBalance,
+    params.loanInterestRate,
+    params.loanTermYears
+  );
+  const annualMandatory = monthlyPayment * 12;
+  return Math.max(
+    0,
+    params.annualIncome - params.annualSpending - annualMandatory - params.extraAnnualLoanPayment
+  );
+}
+
 export function ParameterControls({ params, onChange }: Props) {
   function handleChange(key: keyof ProjectionParameters, value: number) {
     onChange({ ...params, [key]: value });
   }
+
+  const investedPerYear = derivedInvestmentContribution(params);
 
   return (
     <div className="space-y-6">
@@ -104,6 +125,28 @@ export function ParameterControls({ params, onChange }: Props) {
             onValueChange={handleChange}
           />
         ))}
+      </section>
+
+      <section>
+        <h3 className="text-lg font-semibold mb-3 text-gray-800">
+          Income & Budget
+        </h3>
+        {budgetFields.map((config) => (
+          <ParameterField
+            key={config.key}
+            config={config}
+            value={params[config.key]}
+            onValueChange={handleChange}
+          />
+        ))}
+        <div className="mb-3 pt-1 border-t border-gray-200">
+          <p className="text-sm text-gray-500">
+            Invested per year:{" "}
+            <span className="font-medium text-green-600">
+              {formatCurrency(investedPerYear)}
+            </span>
+          </p>
+        </div>
       </section>
 
       <section>

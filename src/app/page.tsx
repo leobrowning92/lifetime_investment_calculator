@@ -14,13 +14,14 @@ const DEFAULT_PARAMS: ProjectionParameters = {
   currentAge: 34,
   endAge: 90,
   retirementAge: 60,
+  annualIncome: 120000,
+  annualSpending: 65000,
+  extraAnnualLoanPayment: 2000,
   investmentBalance: 100000,
-  annualContribution: 20000,
   investmentReturnRate: 0.07,
   loanBalance: 400000,
   loanInterestRate: 0.06,
   loanTermYears: 25,
-  extraAnnualLoanPayment: 2000,
   annualRetirementDrawdown: 40000,
 };
 
