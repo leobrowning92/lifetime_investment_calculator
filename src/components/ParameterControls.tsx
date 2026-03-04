@@ -71,12 +71,12 @@ function ParameterField({
   const inputId = `param-${config.key}`;
 
   return (
-    <div className="mb-3">
-      <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1">
+    <div className="mb-1.5 flex items-center gap-2">
+      <label htmlFor={inputId} className="text-xs text-gray-700 whitespace-nowrap min-w-[110px]">
         {config.label}
       </label>
-      <div className="flex items-center gap-1">
-        {config.isCurrency && <span className="text-sm text-gray-500">$</span>}
+      <div className="flex items-center gap-1 flex-1">
+        {config.isCurrency && <span className="text-xs text-gray-500">$</span>}
         <input
           id={inputId}
           type="number"
@@ -85,9 +85,9 @@ function ParameterField({
           onChange={(e) =>
             onValueChange(config.key, fromDisplayValue(e.target.value, config))
           }
-          className="w-full border border-gray-300 rounded px-2 py-1 text-sm tabular-nums"
+          className="w-full border border-gray-300 rounded px-2 py-0.5 text-xs tabular-nums"
         />
-        {config.isPercent && <span className="text-sm text-gray-500">%</span>}
+        {config.isPercent && <span className="text-xs text-gray-500">%</span>}
       </div>
     </div>
   );
@@ -114,9 +114,9 @@ export function ParameterControls({ params, onChange }: Props) {
   const investedPerYear = derivedInvestmentContribution(params);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <section>
-        <h3 className="text-lg font-semibold mb-3 text-gray-800">Personal</h3>
+        <h3 className="text-sm font-medium mb-1.5 text-gray-800">Personal</h3>
         {personalFields.map((config) => (
           <ParameterField
             key={config.key}
@@ -128,7 +128,7 @@ export function ParameterControls({ params, onChange }: Props) {
       </section>
 
       <section>
-        <h3 className="text-lg font-semibold mb-3 text-gray-800">
+        <h3 className="text-sm font-medium mb-1.5 text-gray-800">
           Income & Budget
         </h3>
         {budgetFields.map((config) => (
@@ -139,8 +139,8 @@ export function ParameterControls({ params, onChange }: Props) {
             onValueChange={handleChange}
           />
         ))}
-        <div className="mb-3 pt-1 border-t border-gray-200">
-          <p className="text-sm text-gray-500">
+        <div className="mb-1.5 pt-1 border-t border-gray-200">
+          <p className="text-xs text-gray-500">
             Invested per year:{" "}
             <span className="font-medium text-green-600">
               {formatCurrency(investedPerYear)}
@@ -150,7 +150,7 @@ export function ParameterControls({ params, onChange }: Props) {
       </section>
 
       <section>
-        <h3 className="text-lg font-semibold mb-3 text-gray-800">
+        <h3 className="text-sm font-medium mb-1.5 text-gray-800">
           Investments
         </h3>
         {investmentFields.map((config) => (
@@ -164,7 +164,7 @@ export function ParameterControls({ params, onChange }: Props) {
       </section>
 
       <section>
-        <h3 className="text-lg font-semibold mb-3 text-gray-800">
+        <h3 className="text-sm font-medium mb-1.5 text-gray-800">
           Retirement
         </h3>
         {retirementFields.map((config) => (
@@ -178,7 +178,7 @@ export function ParameterControls({ params, onChange }: Props) {
       </section>
 
       <section>
-        <h3 className="text-lg font-semibold mb-3 text-gray-800">Loan</h3>
+        <h3 className="text-sm font-medium mb-1.5 text-gray-800">Loan</h3>
         {loanFields.map((config) => (
           <ParameterField
             key={config.key}

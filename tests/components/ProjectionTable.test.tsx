@@ -3,6 +3,7 @@
 
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ProjectionTable } from "@/components/ProjectionTable";
 import type { YearProjection } from "@/types";
 
@@ -54,29 +55,46 @@ const sampleData: YearProjection[] = [
   },
 ];
 
+async function renderAndExpand(retirementAge = 60) {
+  render(<ProjectionTable data={sampleData} retirementAge={retirementAge} />);
+  const toggle = screen.getByRole("button", { name: /show.*table|expand/i });
+  await userEvent.click(toggle);
+}
+
 describe("ProjectionTable", () => {
-  it("renders one row per data entry plus a header row", () => {
-    render(
-      <ProjectionTable data={sampleData} retirementAge={60} />
-    );
-    const rows = screen.getAllByRole("row");
-    // 1 header + 3 data rows
-    expect(rows).toHaveLength(4);
+  it("is collapsed by default, hiding data rows", () => {
+    render(<ProjectionTable data={sampleData} retirementAge={60} />);
+    expect(screen.queryByText("58")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /show.*table/i })).toBeInTheDocument();
   });
 
-  it("displays age values in the table", () => {
-    render(
-      <ProjectionTable data={sampleData} retirementAge={60} />
-    );
+  it("expands to show data rows when toggle is clicked", async () => {
+    await renderAndExpand();
     expect(screen.getByText("58")).toBeInTheDocument();
     expect(screen.getByText("59")).toBeInTheDocument();
     expect(screen.getByText("60")).toBeInTheDocument();
   });
 
-  it("displays expected column headers", () => {
-    render(
-      <ProjectionTable data={sampleData} retirementAge={60} />
-    );
+  it("collapses again when toggle is clicked twice", async () => {
+    render(<ProjectionTable data={sampleData} retirementAge={60} />);
+    const toggle = screen.getByRole("button", { name: /show.*table/i });
+    await userEvent.click(toggle);
+    expect(screen.getByText("58")).toBeInTheDocument();
+
+    const collapseToggle = screen.getByRole("button", { name: /hide.*table/i });
+    await userEvent.click(collapseToggle);
+    expect(screen.queryByText("58")).not.toBeInTheDocument();
+  });
+
+  it("renders one row per data entry plus a header row when expanded", async () => {
+    await renderAndExpand();
+    const rows = screen.getAllByRole("row");
+    // 1 header + 3 data rows
+    expect(rows).toHaveLength(4);
+  });
+
+  it("displays expected column headers when expanded", async () => {
+    await renderAndExpand();
     expect(screen.getByText("Age")).toBeInTheDocument();
     expect(screen.getByText("Investments")).toBeInTheDocument();
     expect(screen.getByText("Growth")).toBeInTheDocument();
@@ -87,19 +105,15 @@ describe("ProjectionTable", () => {
     expect(screen.getByText("Net Worth")).toBeInTheDocument();
   });
 
-  it("highlights the retirement age row", () => {
-    render(
-      <ProjectionTable data={sampleData} retirementAge={60} />
-    );
+  it("highlights the retirement age row", async () => {
+    await renderAndExpand();
     const rows = screen.getAllByRole("row");
     // Row at index 3 is age 60 (retirement year)
     expect(rows[3].className).toContain("bg-blue");
   });
 
-  it("highlights the loan payoff row", () => {
-    render(
-      <ProjectionTable data={sampleData} retirementAge={60} />
-    );
+  it("highlights the loan payoff row", async () => {
+    await renderAndExpand();
     const rows = screen.getAllByRole("row");
     // Row at index 2 is age 59 (loan pays off: loanBalanceEnd = 0, loanBalanceStart > 0)
     expect(rows[2].className).toContain("bg-green");
